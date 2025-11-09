@@ -9,7 +9,7 @@ import {
   Dimensions,
 } from 'react-native';
 import { Card, Title, Paragraph, Button, ProgressBar } from 'react-native-paper';
-import { MaterialIcons as Icon } from '@expo/vector-icons';
+import { MaterialIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Animatable from 'react-native-animatable';
 
@@ -18,7 +18,7 @@ import { JournalService, JournalEntry } from '../services/JournalService';
 import { MLService, MLInsight, PersonalizedRecommendation } from '../services/MLService';
 import { ChatbotService, ChatMessage } from '../services/ChatbotService';
 
-const { width } = Dimensions.get('window');
+const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
 interface DashboardScreenProps {
   navigation: any;
@@ -134,7 +134,7 @@ const DashboardScreen: React.FC<DashboardScreenProps> = ({ navigation }) => {
           <Card style={styles.proactiveMessageCard}>
             <Card.Content>
               <View style={styles.proactiveMessageHeader}>
-                <Icon name="psychology" size={24} color="#4A90E2" />
+                <MaterialIcons name="psychology" size={24} color="#4A90E2" />
                 <Text style={styles.proactiveMessageTitle}>MindfulBot</Text>
               </View>
               <Text style={styles.proactiveMessageText}>{proactiveMessage.content}</Text>
@@ -197,7 +197,7 @@ const DashboardScreen: React.FC<DashboardScreenProps> = ({ navigation }) => {
                 style={styles.quickActionItem}
                 onPress={() => navigation.navigate('Journal')}
               >
-                <Icon name="book" size={32} color="#4A90E2" />
+                <MaterialIcons name="book" size={32} color="#4A90E2" />
                 <Text style={styles.quickActionText}>Journal</Text>
               </TouchableOpacity>
               
@@ -205,7 +205,7 @@ const DashboardScreen: React.FC<DashboardScreenProps> = ({ navigation }) => {
                 style={styles.quickActionItem}
                 onPress={() => navigation.navigate('Meditation')}
               >
-                <Icon name="self-improvement" size={32} color="#4A90E2" />
+                <MaterialIcons name="self-improvement" size={32} color="#4A90E2" />
                 <Text style={styles.quickActionText}>Meditate</Text>
               </TouchableOpacity>
               
@@ -213,7 +213,7 @@ const DashboardScreen: React.FC<DashboardScreenProps> = ({ navigation }) => {
                 style={styles.quickActionItem}
                 onPress={() => navigation.navigate('Games')}
               >
-                <Icon name="games" size={32} color="#4A90E2" />
+                <MaterialIcons name="games" size={32} color="#4A90E2" />
                 <Text style={styles.quickActionText}>Games</Text>
               </TouchableOpacity>
               
@@ -221,7 +221,7 @@ const DashboardScreen: React.FC<DashboardScreenProps> = ({ navigation }) => {
                 style={styles.quickActionItem}
                 onPress={() => navigation.navigate('Chat')}
               >
-                <Icon name="chat" size={32} color="#4A90E2" />
+                <MaterialIcons name="chat" size={32} color="#4A90E2" />
                 <Text style={styles.quickActionText}>Chat</Text>
               </TouchableOpacity>
             </View>
@@ -235,10 +235,10 @@ const DashboardScreen: React.FC<DashboardScreenProps> = ({ navigation }) => {
           <Card style={styles.recommendationsCard}>
             <Card.Content>
               <Title style={styles.cardTitle}>Personalized Recommendations</Title>
-              {recommendations.slice(0, 2).map((rec, index) => (
-                <View key={index} style={styles.recommendationItem}>
+              {recommendations.slice(0, 2).map((rec) => (
+                <View key={rec.id || rec.title} style={styles.recommendationItem}>
                   <View style={styles.recommendationHeader}>
-                    <Icon name="lightbulb" size={20} color="#FFC107" />
+                    <MaterialIcons name="lightbulb" size={20} color="#FFC107" />
                     <Text style={styles.recommendationTitle}>{rec.title}</Text>
                   </View>
                   <Text style={styles.recommendationDescription}>{rec.description}</Text>
@@ -268,10 +268,10 @@ const DashboardScreen: React.FC<DashboardScreenProps> = ({ navigation }) => {
           <Card style={styles.insightsCard}>
             <Card.Content>
               <Title style={styles.cardTitle}>Key Insights</Title>
-              {insights.filter(i => i.priority === 'high').slice(0, 2).map((insight, index) => (
-                <View key={index} style={styles.insightItem}>
+              {insights.filter(i => i.priority === 'high').slice(0, 2).map((insight) => (
+                <View key={insight.id || insight.message} style={styles.insightItem}>
                   <View style={styles.insightHeader}>
-                    <Icon 
+                    <MaterialIcons 
                       name={insight.type === 'health' ? 'favorite' : 'psychology'} 
                       size={20} 
                       color={insight.priority === 'high' ? '#F44336' : '#FF9800'} 
@@ -398,10 +398,13 @@ const styles = StyleSheet.create({
   healthMetrics: {
     flexDirection: 'row',
     justifyContent: 'space-around',
+    flexWrap: 'wrap',
     marginTop: 16,
   },
   metricItem: {
     alignItems: 'center',
+    minWidth: 70,
+    marginVertical: 8,
   },
   metricLabel: {
     fontSize: 12,
@@ -421,11 +424,14 @@ const styles = StyleSheet.create({
   quickActionsGrid: {
     flexDirection: 'row',
     justifyContent: 'space-around',
+    flexWrap: 'wrap',
     marginTop: 16,
   },
   quickActionItem: {
     alignItems: 'center',
-    padding: 16,
+    padding: 12,
+    width: (SCREEN_WIDTH - 64) / 4,
+    minWidth: 60,
   },
   quickActionText: {
     fontSize: 12,

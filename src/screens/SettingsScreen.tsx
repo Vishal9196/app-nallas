@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { View, StyleSheet, ScrollView, Alert, Text } from 'react-native';
+import { View, StyleSheet, ScrollView, Alert, Text, Dimensions } from 'react-native';
 import { Card, Title, TextInput, Button, Switch, Divider } from 'react-native-paper';
-import { MaterialIcons as Icon } from '@expo/vector-icons';
+import { MaterialIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Animatable from 'react-native-animatable';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -73,7 +73,7 @@ const SettingsScreen: React.FC = () => {
         style={styles.header}
       >
         <Animatable.View animation="fadeInDown" duration={1000}>
-          <Icon name="settings" size={32} color="#FFFFFF" />
+          <MaterialIcons name="settings" size={32} color="#FFFFFF" />
           <Text style={styles.headerTitle}>Settings</Text>
           <Text style={styles.headerSubtitle}>Customize your experience</Text>
         </Animatable.View>
@@ -84,7 +84,7 @@ const SettingsScreen: React.FC = () => {
         <Card style={styles.card}>
           <Card.Content>
             <View style={styles.cardHeader}>
-              <Icon name="psychology" size={24} color="#4A90E2" />
+              <MaterialIcons name="psychology" size={24} color="#4A90E2" />
               <Title style={styles.cardTitle}>AI Configuration</Title>
             </View>
             <Divider style={styles.divider} />
@@ -117,7 +117,7 @@ const SettingsScreen: React.FC = () => {
             </Button>
             
             <View style={styles.infoBox}>
-              <Icon name="info" size={20} color="#4A90E2" />
+              <MaterialIcons name="info" size={20} color="#4A90E2" />
               <Text style={styles.infoText}>
                 Get your API key from platform.openai.com. The chatbot will use mock responses if no key is provided.
               </Text>
@@ -131,7 +131,7 @@ const SettingsScreen: React.FC = () => {
         <Card style={styles.card}>
           <Card.Content>
             <View style={styles.cardHeader}>
-              <Icon name="notifications" size={24} color="#4A90E2" />
+              <MaterialIcons name="notifications" size={24} color="#4A90E2" />
               <Title style={styles.cardTitle}>Notifications</Title>
             </View>
             <Divider style={styles.divider} />
@@ -172,7 +172,7 @@ const SettingsScreen: React.FC = () => {
         <Card style={styles.card}>
           <Card.Content>
             <View style={styles.cardHeader}>
-              <Icon name="info" size={24} color="#4A90E2" />
+              <MaterialIcons name="info" size={24} color="#4A90E2" />
               <Title style={styles.cardTitle}>About</Title>
             </View>
             <Divider style={styles.divider} />

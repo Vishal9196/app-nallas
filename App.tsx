@@ -4,7 +4,7 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createStackNavigator } from '@react-navigation/stack';
 import { Provider as PaperProvider } from 'react-native-paper';
-import { MaterialIcons as Icon } from '@expo/vector-icons';
+import { MaterialIcons } from '@expo/vector-icons';
 
 // Lazy load screens to avoid early native module access
 let DashboardScreen: any;
@@ -39,7 +39,9 @@ const loadScreens = async () => {
 };
 
 const TabNavigator = () => {
-  if (!Tab || !DashboardScreen) return null;
+  if (!Tab || !DashboardScreen || !ChatbotScreen || !GamesScreen || !MeditationScreen || !JournalScreen) {
+    return null;
+  }
   
   return (
     <Tab.Navigator
@@ -53,7 +55,7 @@ const TabNavigator = () => {
             Journal: 'book',
           };
           const iconName = iconMap[route.name] || 'help';
-          return <Icon name={iconName as any} size={size} color={color} />;
+          return <MaterialIcons name={iconName as any} size={size} color={color} />;
         },
         tabBarActiveTintColor: '#4A90E2',
         tabBarInactiveTintColor: '#9E9E9E',

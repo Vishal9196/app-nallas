@@ -7,12 +7,15 @@ import {
   TouchableOpacity,
   Alert,
   Modal,
+  Dimensions,
 } from 'react-native';
 import { Card, Title, Button, TextInput, Slider, Chip } from 'react-native-paper';
-import { MaterialIcons as Icon } from '@expo/vector-icons';
+import { MaterialIcons } from '@expo/vector-icons';
 import * as Animatable from 'react-native-animatable';
 
 import { JournalService, JournalEntry } from '../services/JournalService';
+
+const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
 interface JournalScreenProps {
   navigation: any;
@@ -211,7 +214,7 @@ const JournalScreen: React.FC<JournalScreenProps> = ({ navigation }) => {
           style={styles.newEntryButton}
           onPress={() => setShowNewEntryModal(true)}
         >
-          <Icon name="add" size={24} color="#FFFFFF" />
+          <MaterialIcons name="add" size={24} color="#FFFFFF" />
           <Text style={styles.newEntryButtonText}>New Entry</Text>
         </TouchableOpacity>
       </View>
@@ -222,7 +225,7 @@ const JournalScreen: React.FC<JournalScreenProps> = ({ navigation }) => {
           <Animatable.View animation="fadeIn" duration={1000}>
             <Card style={styles.emptyCard}>
               <Card.Content style={styles.emptyContent}>
-                <Icon name="book" size={64} color="#CCCCCC" />
+                <MaterialIcons name="book" size={64} color="#CCCCCC" />
                 <Text style={styles.emptyTitle}>No entries yet</Text>
                 <Text style={styles.emptySubtitle}>
                   Start your mental health journey by creating your first journal entry
@@ -240,7 +243,7 @@ const JournalScreen: React.FC<JournalScreenProps> = ({ navigation }) => {
         ) : (
           journalEntries.map((entry, index) => (
             <Animatable.View
-              key={entry.id}
+              key={entry.id || entry.timestamp.toString()}
               animation="fadeInUp"
               duration={600}
               delay={index * 100}
@@ -314,7 +317,7 @@ const JournalScreen: React.FC<JournalScreenProps> = ({ navigation }) => {
                     onPress={() => setSelectedEntry(entry)}
                   >
                     <Text style={styles.viewFullButtonText}>View Full Entry</Text>
-                    <Icon name="arrow-forward" size={16} color="#4A90E2" />
+                    <MaterialIcons name="arrow-forward" size={16} color="#4A90E2" />
                   </TouchableOpacity>
                 </Card.Content>
               </Card>

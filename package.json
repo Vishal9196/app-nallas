@@ -9,6 +9,7 @@
     "ios": "expo start --ios",
     "start": "expo start",
     "start:clear": "expo start --clear",
+    "start:web": "expo start --web",
     "start:prod": "expo start --no-dev --minify",
     "fix": "node -e \"console.log('Run: npm install then npm run start:clear')\"",
     "test": "jest",

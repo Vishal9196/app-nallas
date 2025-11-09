@@ -9,9 +9,10 @@ import {
   KeyboardAvoidingView,
   Platform,
   Alert,
+  Dimensions,
 } from 'react-native';
 import { Card, Button, IconButton, ActivityIndicator } from 'react-native-paper';
-import { MaterialIcons as Icon } from '@expo/vector-icons';
+import { MaterialIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Animatable from 'react-native-animatable';
 
@@ -19,6 +20,8 @@ import { ChatbotService, ChatMessage } from '../services/ChatbotService';
 import { HealthDataService } from '../services/HealthDataService';
 import { JournalService } from '../services/JournalService';
 import { MLService } from '../services/MLService';
+
+const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
 interface ChatbotScreenProps {
   navigation: any;
@@ -64,6 +67,16 @@ const ChatbotScreen: React.FC<ChatbotScreenProps> = ({ navigation }) => {
     setIsLoading(true);
     setIsTyping(true);
 
+    // Create and add user message immediately
+    const userMsg: ChatMessage = {
+      id: `user-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+      role: 'user',
+      content: userMessage,
+      timestamp: new Date(),
+      type: 'text'
+    };
+    setMessages(prev => [...prev, userMsg]);
+
     try {
       const response = await ChatbotService.sendMessage(userMessage);
       setMessages(prev => [...prev, response]);
@@ -96,7 +109,7 @@ const ChatbotScreen: React.FC<ChatbotScreenProps> = ({ navigation }) => {
       >
         {!isUser && (
           <View style={styles.assistantAvatar}>
-            <Icon name="psychology" size={20} color="#4A90E2" />
+            <MaterialIcons name="psychology" size={22} color="#4A90E2" />
           </View>
         )}
         
@@ -118,14 +131,14 @@ const ChatbotScreen: React.FC<ChatbotScreenProps> = ({ navigation }) => {
               <View style={styles.messageMetadata}>
                 {item.metadata.insight && (
                   <View style={styles.insightMetadata}>
-                    <Icon name="lightbulb" size={16} color="#FFC107" />
+                    <MaterialIcons name="lightbulb" size={18} color="#FFC107" />
                     <Text style={styles.metadataText}>Insight: {item.metadata.insight.category}</Text>
                   </View>
                 )}
                 
                 {item.metadata.recommendation && (
                   <View style={styles.recommendationMetadata}>
-                    <Icon name="recommend" size={16} color="#4CAF50" />
+                    <MaterialIcons name="recommend" size={18} color="#4CAF50" />
                     <Text style={styles.metadataText}>Recommendation: {item.metadata.recommendation.title}</Text>
                   </View>
                 )}
@@ -136,7 +149,9 @@ const ChatbotScreen: React.FC<ChatbotScreenProps> = ({ navigation }) => {
               styles.timestamp,
               isUser ? styles.userTimestamp : styles.assistantTimestamp,
             ]}>
-              {new Date(item.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+              {item.timestamp instanceof Date 
+                ? item.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                : new Date(item.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
             </Text>
           </Card.Content>
         </Card>
@@ -150,7 +165,7 @@ const ChatbotScreen: React.FC<ChatbotScreenProps> = ({ navigation }) => {
     return (
       <View style={[styles.messageContainer, styles.assistantMessageContainer]}>
         <View style={styles.assistantAvatar}>
-          <Icon name="psychology" size={20} color="#4A90E2" />
+          <Icon name="psychology" size={22} color="#4A90E2" />
         </View>
         <Card style={[styles.messageCard, styles.assistantMessageCard]}>
           <Card.Content style={styles.typingContent}>
@@ -166,12 +181,12 @@ const ChatbotScreen: React.FC<ChatbotScreenProps> = ({ navigation }) => {
   };
 
   const quickActions = [
-    { id: 'mood', text: 'How is my mood today?', icon: 'mood' },
-    { id: 'sleep', text: 'How can I sleep better?', icon: 'bedtime' },
-    { id: 'stress', text: 'Help me manage stress', icon: 'spa' },
-    { id: 'activity', text: 'Suggest some activities', icon: 'fitness-center' },
-    { id: 'insights', text: 'Show me my insights', icon: 'analytics' },
-    { id: 'journal', text: 'Help me journal', icon: 'book' },
+    { id: 'mood-1', text: 'How is my mood today?', icon: 'mood' },
+    { id: 'sleep-2', text: 'How can I sleep better?', icon: 'bedtime' },
+    { id: 'stress-3', text: 'Help me manage stress', icon: 'spa' },
+    { id: 'activity-4', text: 'Suggest some activities', icon: 'fitness-center' },
+    { id: 'insights-5', text: 'Show me my insights', icon: 'analytics' },
+    { id: 'journal-6', text: 'Help me journal', icon: 'book' },
   ];
 
   return (
@@ -186,20 +201,19 @@ const ChatbotScreen: React.FC<ChatbotScreenProps> = ({ navigation }) => {
       >
         <View style={styles.headerContent}>
           <View style={styles.headerIconContainer}>
-            <Icon name="psychology" size={28} color="#FFFFFF" />
+            <MaterialIcons name="psychology" size={28} color="#FFFFFF" />
           </View>
           <View style={styles.headerTextContainer}>
             <Text style={styles.headerTitle}>MindfulBot</Text>
             <Text style={styles.headerSubtitle}>Your AI Mental Health Companion</Text>
           </View>
         </View>
-        <IconButton
-          icon="settings"
-          size={24}
-          iconColor="#FFFFFF"
+        <TouchableOpacity
           onPress={() => navigation.navigate('Settings')}
           style={styles.settingsButton}
-        />
+        >
+          <MaterialIcons name="settings" size={24} color="#FFFFFF" />
+        </TouchableOpacity>
       </LinearGradient>
 
       {/* Chat Messages */}
@@ -207,7 +221,7 @@ const ChatbotScreen: React.FC<ChatbotScreenProps> = ({ navigation }) => {
         ref={flatListRef}
         data={messages}
         renderItem={renderMessage}
-        keyExtractor={(item) => item.id}
+        keyExtractor={(item, index) => item.id || `message-${index}-${item.timestamp.getTime()}`}
         style={styles.messagesList}
         contentContainerStyle={styles.messagesContainer}
         onContentSizeChange={() => flatListRef.current?.scrollToEnd({ animated: true })}
@@ -225,8 +239,9 @@ const ChatbotScreen: React.FC<ChatbotScreenProps> = ({ navigation }) => {
                 key={action.id}
                 style={styles.quickActionButton}
                 onPress={() => handleQuickAction(action.text)}
+                activeOpacity={0.7}
               >
-                <Icon name={action.icon as any} size={20} color="#4A90E2" />
+                <MaterialIcons name={action.icon as any} size={22} color="#4A90E2" />
                 <Text style={styles.quickActionText}>{action.text}</Text>
               </TouchableOpacity>
             ))}
@@ -254,11 +269,12 @@ const ChatbotScreen: React.FC<ChatbotScreenProps> = ({ navigation }) => {
             ]}
             onPress={sendMessage}
             disabled={!inputText.trim() || isLoading}
+            activeOpacity={0.7}
           >
             {isLoading ? (
               <ActivityIndicator size="small" color="#FFFFFF" />
             ) : (
-              <Icon name="send" size={20} color="#FFFFFF" />
+              <MaterialIcons name="send" size={24} color="#FFFFFF" />
             )}
           </TouchableOpacity>
         </View>
@@ -308,7 +324,13 @@ const styles = StyleSheet.create({
     color: '#E3F2FD',
   },
   settingsButton: {
-    margin: 0,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 0,
   },
   messagesList: {
     flex: 1,
@@ -338,7 +360,7 @@ const styles = StyleSheet.create({
     marginRight: 8,
   },
   messageCard: {
-    maxWidth: '80%',
+    maxWidth: SCREEN_WIDTH * 0.75,
     elevation: 2,
   },
   userMessageCard: {
@@ -362,9 +384,11 @@ const styles = StyleSheet.create({
   },
   userMessageText: {
     color: '#FFFFFF',
+    fontWeight: '400',
   },
   assistantMessageText: {
     color: '#333',
+    fontWeight: '400',
   },
   messageMetadata: {
     marginTop: 8,
@@ -437,7 +461,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   quickActionButton: {
-    width: '48%',
+    width: (SCREEN_WIDTH - 48) / 2,
     backgroundColor: '#FFFFFF',
     padding: 14,
     borderRadius: 12,
@@ -451,12 +475,14 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 4,
+    minHeight: 50,
   },
   quickActionText: {
-    fontSize: 12,
+    fontSize: 13,
     color: '#333',
-    marginLeft: 8,
+    marginLeft: 10,
     flex: 1,
+    fontWeight: '500',
   },
   inputContainer: {
     backgroundColor: '#FFFFFF',
@@ -466,11 +492,11 @@ const styles = StyleSheet.create({
   },
   inputWrapper: {
     flexDirection: 'row',
-    alignItems: 'flex-end',
+    alignItems: 'center',
     backgroundColor: '#FFFFFF',
     borderRadius: 28,
     paddingHorizontal: 16,
-    paddingVertical: 10,
+    paddingVertical: 8,
     borderWidth: 2,
     borderColor: '#4A90E2',
     elevation: 4,
@@ -478,13 +504,18 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.15,
     shadowRadius: 6,
+    minHeight: 50,
   },
   textInput: {
     flex: 1,
     fontSize: 16,
-    color: '#333',
+    color: '#000000',
     maxHeight: 100,
-    paddingVertical: 8,
+    paddingVertical: 10,
+    paddingHorizontal: 8,
+    minHeight: 36,
+    includeFontPadding: false,
+    textAlignVertical: 'center',
   },
   sendButton: {
     width: 44,

@@ -9,11 +9,11 @@ import {
   Alert,
 } from 'react-native';
 import { Card, Title, Button, ProgressBar, Slider } from 'react-native-paper';
-import { MaterialIcons as Icon } from '@expo/vector-icons';
+import { MaterialIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Animatable from 'react-native-animatable';
 
-const { width } = Dimensions.get('window');
+const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
 interface MeditationSession {
   id: string;
@@ -312,7 +312,7 @@ const MeditationScreen: React.FC<MeditationScreenProps> = ({ navigation }) => {
           <Card.Content style={styles.sessionContent}>
             <View style={styles.sessionHeader}>
               <View style={styles.sessionIconContainer}>
-                <Icon name={session.icon} size={32} color="#FFFFFF" />
+                <MaterialIcons name={session.icon} size={32} color="#FFFFFF" />
               </View>
               <View style={styles.sessionInfo}>
                 <Title style={styles.sessionTitle}>{session.title}</Title>
@@ -322,11 +322,11 @@ const MeditationScreen: React.FC<MeditationScreenProps> = ({ navigation }) => {
 
             <View style={styles.sessionMeta}>
               <View style={styles.sessionMetaItem}>
-                <Icon name="schedule" size={16} color="#FFFFFF" />
+                <MaterialIcons name="schedule" size={16} color="#FFFFFF" />
                 <Text style={styles.sessionMetaText}>{session.duration} min</Text>
               </View>
               <View style={styles.sessionMetaItem}>
-                <Icon name="trending-up" size={16} color="#FFFFFF" />
+                <MaterialIcons name="trending-up" size={16} color="#FFFFFF" />
                 <Text style={[styles.sessionMetaText, { color: getDifficultyColor(session.difficulty) }]}>
                   {session.difficulty}
                 </Text>
@@ -338,7 +338,7 @@ const MeditationScreen: React.FC<MeditationScreenProps> = ({ navigation }) => {
               <View style={styles.benefitsList}>
                 {session.benefits.map((benefit, idx) => (
                   <View key={idx} style={styles.benefitItem}>
-                    <Icon name="check-circle" size={14} color="#FFFFFF" />
+                    <MaterialIcons name="check-circle" size={14} color="#FFFFFF" />
                     <Text style={styles.benefitText}>{benefit}</Text>
                   </View>
                 ))}
@@ -347,7 +347,7 @@ const MeditationScreen: React.FC<MeditationScreenProps> = ({ navigation }) => {
 
             {session.completed && (
               <View style={styles.completedContainer}>
-                <Icon name="check-circle" size={20} color="#4CAF50" />
+                <MaterialIcons name="check-circle" size={20} color="#4CAF50" />
                 <Text style={styles.completedText}>Completed!</Text>
               </View>
             )}
@@ -383,7 +383,7 @@ const MeditationScreen: React.FC<MeditationScreenProps> = ({ navigation }) => {
         <Card.Content>
           <View style={styles.exerciseHeader}>
             <View style={[styles.exerciseIconContainer, { backgroundColor: exercise.color }]}>
-              <Icon name={exercise.icon} size={24} color="#FFFFFF" />
+              <MaterialIcons name={exercise.icon} size={24} color="#FFFFFF" />
             </View>
             <View style={styles.exerciseInfo}>
               <Title style={styles.exerciseTitle}>{exercise.title}</Title>
@@ -393,17 +393,17 @@ const MeditationScreen: React.FC<MeditationScreenProps> = ({ navigation }) => {
 
           <View style={styles.exerciseMeta}>
             <View style={styles.exerciseMetaItem}>
-              <Icon name="schedule" size={16} color="#666" />
+              <MaterialIcons name="schedule" size={16} color="#666" />
               <Text style={styles.exerciseMetaText}>{exercise.duration} min</Text>
             </View>
             <View style={styles.exerciseMetaItem}>
-              <Icon name="fitness-center" size={16} color="#666" />
+              <MaterialIcons name="fitness-center" size={16} color="#666" />
               <Text style={[styles.exerciseMetaText, { color: getIntensityColor(exercise.intensity) }]}>
                 {exercise.intensity}
               </Text>
             </View>
             <View style={styles.exerciseMetaItem}>
-              <Icon name="category" size={16} color="#666" />
+              <MaterialIcons name="category" size={16} color="#666" />
               <Text style={styles.exerciseMetaText}>{exercise.type}</Text>
             </View>
           </View>
@@ -424,7 +424,7 @@ const MeditationScreen: React.FC<MeditationScreenProps> = ({ navigation }) => {
 
           {exercise.completed && (
             <View style={styles.completedContainer}>
-              <Icon name="check-circle" size={20} color="#4CAF50" />
+              <MaterialIcons name="check-circle" size={20} color="#4CAF50" />
               <Text style={styles.completedText}>Completed!</Text>
             </View>
           )}
@@ -464,7 +464,7 @@ const MeditationScreen: React.FC<MeditationScreenProps> = ({ navigation }) => {
           style={[styles.tab, activeTab === 'meditation' && styles.activeTab]}
           onPress={() => setActiveTab('meditation')}
         >
-          <Icon name="self-improvement" size={20} color={activeTab === 'meditation' ? '#4A90E2' : '#666'} />
+          <MaterialIcons name="self-improvement" size={20} color={activeTab === 'meditation' ? '#4A90E2' : '#666'} />
           <Text style={[styles.tabText, activeTab === 'meditation' && styles.activeTabText]}>
             Meditation
           </Text>
@@ -473,7 +473,7 @@ const MeditationScreen: React.FC<MeditationScreenProps> = ({ navigation }) => {
           style={[styles.tab, activeTab === 'exercise' && styles.activeTab]}
           onPress={() => setActiveTab('exercise')}
         >
-          <Icon name="fitness-center" size={20} color={activeTab === 'exercise' ? '#4A90E2' : '#666'} />
+          <MaterialIcons name="fitness-center" size={20} color={activeTab === 'exercise' ? '#4A90E2' : '#666'} />
           <Text style={[styles.tabText, activeTab === 'exercise' && styles.activeTabText]}>
             Exercise
           </Text>
@@ -522,7 +522,7 @@ const MeditationScreen: React.FC<MeditationScreenProps> = ({ navigation }) => {
                   <Text style={styles.playerTime}>{formatTime(timeRemaining)}</Text>
                 </View>
                 <TouchableOpacity onPress={stopMeditation} style={styles.stopButton}>
-                  <Icon name="stop" size={24} color="#F44336" />
+                  <MaterialIcons name="stop" size={24} color="#F44336" />
                 </TouchableOpacity>
               </View>
               
@@ -533,7 +533,7 @@ const MeditationScreen: React.FC<MeditationScreenProps> = ({ navigation }) => {
               />
               
               <View style={styles.volumeContainer}>
-                <Icon name="volume-down" size={20} color="#666" />
+                <MaterialIcons name="volume-down" size={20} color="#666" />
                 <Slider
                   style={styles.volumeSlider}
                   minimumValue={0}
@@ -544,7 +544,7 @@ const MeditationScreen: React.FC<MeditationScreenProps> = ({ navigation }) => {
                   minimumTrackTintColor="#4A90E2"
                   maximumTrackTintColor="#E0E0E0"
                 />
-                <Icon name="volume-up" size={20} color="#666" />
+                <MaterialIcons name="volume-up" size={20} color="#666" />
               </View>
             </Card.Content>
           </Card>
@@ -558,7 +558,7 @@ const MeditationScreen: React.FC<MeditationScreenProps> = ({ navigation }) => {
             <Animatable.View animation="fadeIn" duration={1000}>
               <Card style={styles.emptyCard}>
                 <Card.Content style={styles.emptyContent}>
-                  <Icon name="self-improvement" size={64} color="#CCCCCC" />
+                  <MaterialIcons name="self-improvement" size={64} color="#CCCCCC" />
                   <Text style={styles.emptyTitle}>No sessions in this category</Text>
                   <Text style={styles.emptySubtitle}>
                     Try selecting a different category to see more meditation sessions
@@ -567,10 +567,10 @@ const MeditationScreen: React.FC<MeditationScreenProps> = ({ navigation }) => {
               </Card>
             </Animatable.View>
           ) : (
-            filteredSessions.map((session, index) => renderMeditationSession(session, index))
+            filteredSessions.map((session) => renderMeditationSession(session, filteredSessions.indexOf(session)))
           )
         ) : (
-          exercises.map((exercise, index) => renderExercise(exercise, index))
+          exercises.map((exercise) => renderExercise(exercise, exercises.indexOf(exercise)))
         )}
       </ScrollView>
     </View>
@@ -634,13 +634,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
   categoryButton: {
-    paddingHorizontal: 20,
+    paddingHorizontal: Math.min(20, SCREEN_WIDTH * 0.05),
     paddingVertical: 8,
     marginRight: 12,
     borderRadius: 20,
     backgroundColor: '#F8F9FA',
     borderWidth: 1,
     borderColor: '#E0E0E0',
+    minWidth: 80,
   },
   categoryButtonActive: {
     backgroundColor: '#4A90E2',

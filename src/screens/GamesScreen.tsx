@@ -9,11 +9,11 @@ import {
   Alert,
 } from 'react-native';
 import { Card, Title, Button, ProgressBar } from 'react-native-paper';
-import { MaterialIcons as Icon } from '@expo/vector-icons';
+import { MaterialIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Animatable from 'react-native-animatable';
 
-const { width } = Dimensions.get('window');
+const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
 interface Game {
   id: string;
@@ -97,7 +97,7 @@ const GamesScreen: React.FC<GamesScreenProps> = ({ navigation }) => {
           <Card.Content style={styles.gameContent}>
             <View style={styles.gameHeader}>
               <View style={styles.gameIconContainer}>
-                <Icon name={game.icon} size={32} color="#FFFFFF" />
+                <MaterialIcons name={game.icon} size={32} color="#FFFFFF" />
               </View>
               <View style={styles.gameInfo}>
                 <Title style={styles.gameTitle}>{game.title}</Title>
@@ -107,11 +107,11 @@ const GamesScreen: React.FC<GamesScreenProps> = ({ navigation }) => {
 
             <View style={styles.gameMeta}>
               <View style={styles.gameMetaItem}>
-                <Icon name="schedule" size={16} color="#FFFFFF" />
+                <MaterialIcons name="schedule" size={16} color="#FFFFFF" />
                 <Text style={styles.gameMetaText}>{game.duration} min</Text>
               </View>
               <View style={styles.gameMetaItem}>
-                <Icon name="trending-up" size={16} color="#FFFFFF" />
+                <MaterialIcons name="trending-up" size={16} color="#FFFFFF" />
                 <Text style={[styles.gameMetaText, { color: getDifficultyColor(game.difficulty) }]}>
                   {game.difficulty}
                 </Text>
@@ -123,7 +123,7 @@ const GamesScreen: React.FC<GamesScreenProps> = ({ navigation }) => {
               <View style={styles.benefitsList}>
                 {game.benefits.map((benefit, idx) => (
                   <View key={idx} style={styles.benefitItem}>
-                    <Icon name="check-circle" size={14} color="#FFFFFF" />
+                    <MaterialIcons name="check-circle" size={14} color="#FFFFFF" />
                     <Text style={styles.benefitText}>{benefit}</Text>
                   </View>
                 ))}
@@ -132,7 +132,7 @@ const GamesScreen: React.FC<GamesScreenProps> = ({ navigation }) => {
 
             {game.completed && (
               <View style={styles.completedContainer}>
-                <Icon name="check-circle" size={20} color="#4CAF50" />
+                <MaterialIcons name="check-circle" size={20} color="#4CAF50" />
                 <Text style={styles.completedText}>Completed!</Text>
               </View>
             )}
@@ -216,7 +216,7 @@ const GamesScreen: React.FC<GamesScreenProps> = ({ navigation }) => {
           <Animatable.View animation="fadeIn" duration={1000}>
             <Card style={styles.emptyCard}>
               <Card.Content style={styles.emptyContent}>
-                <Icon name="games" size={64} color="#CCCCCC" />
+                <MaterialIcons name="games" size={64} color="#CCCCCC" />
                 <Text style={styles.emptyTitle}>No games in this category</Text>
                 <Text style={styles.emptySubtitle}>
                   Try selecting a different category to see more games
@@ -225,7 +225,7 @@ const GamesScreen: React.FC<GamesScreenProps> = ({ navigation }) => {
             </Card>
           </Animatable.View>
         ) : (
-          filteredGames.map((game, index) => renderGameCard(game, index))
+          filteredGames.map((game) => renderGameCard(game, filteredGames.indexOf(game)))
         )}
       </ScrollView>
 
@@ -291,13 +291,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
   categoryButton: {
-    paddingHorizontal: 20,
+    paddingHorizontal: Math.min(20, SCREEN_WIDTH * 0.05),
     paddingVertical: 8,
     marginRight: 12,
     borderRadius: 20,
     backgroundColor: '#F8F9FA',
     borderWidth: 1,
     borderColor: '#E0E0E0',
+    minWidth: 80,
   },
   categoryButtonActive: {
     backgroundColor: '#4A90E2',
