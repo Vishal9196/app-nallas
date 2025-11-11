@@ -8,7 +8,7 @@ import {
   Dimensions,
   Alert,
 } from 'react-native';
-import { Card, Title, Button, ProgressBar, Slider } from 'react-native-paper';
+import { Card, Title, Button, ProgressBar } from 'react-native-paper';
 import { MaterialIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Animatable from 'react-native-animatable';
@@ -55,6 +55,8 @@ const MeditationScreen: React.FC<MeditationScreenProps> = ({ navigation }) => {
   const [currentSession, setCurrentSession] = useState<MeditationSession | null>(null);
   const [timeRemaining, setTimeRemaining] = useState(0);
   const [volume, setVolume] = useState(0.7);
+  const [breathPhase, setBreathPhase] = useState<'inhale' | 'hold' | 'exhale'>('inhale');
+  const [breathRemaining, setBreathRemaining] = useState(0);
 
   const categories = ['All', 'Breathing', 'Mindfulness', 'Sleep', 'Stress Relief', 'Focus'];
 
@@ -98,6 +100,51 @@ const MeditationScreen: React.FC<MeditationScreenProps> = ({ navigation }) => {
       }
     };
   }, [isPlaying, timeRemaining, currentSession]);
+
+  // Guided breathing pattern for demo session
+  const isGuidedSession = (session: MeditationSession | null): boolean => {
+    if (!session) return false;
+    return session.id === 'nose-breathing-peace';
+  };
+
+  const getBreathPhaseDuration = (phase: 'inhale' | 'hold' | 'exhale'): number => {
+    switch (phase) {
+      case 'inhale': return 4;
+      case 'hold': return 2;
+      case 'exhale': return 4;
+    }
+  };
+
+  // Breathing phase timer
+  useEffect(() => {
+    if (!isPlaying || !currentSession || !isGuidedSession(currentSession) || timeRemaining <= 0) {
+      return;
+    }
+
+    // Initialize remaining if zero
+    if (breathRemaining <= 0) {
+      setBreathRemaining(getBreathPhaseDuration(breathPhase));
+      return;
+    }
+
+    const interval = setInterval(() => {
+      setBreathRemaining(prev => {
+        if (prev <= 1) {
+          // Move to next phase
+          setBreathPhase((p) => {
+            if (p === 'inhale') return 'hold';
+            if (p === 'hold') return 'exhale';
+            return 'inhale';
+          });
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+
+    return () => clearInterval(interval);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isPlaying, currentSession, breathPhase, breathRemaining, timeRemaining]);
 
   const initializeMeditationSessions = () => {
     const sessions: MeditationSession[] = [
@@ -297,6 +344,12 @@ const MeditationScreen: React.FC<MeditationScreenProps> = ({ navigation }) => {
     setCurrentSession(session);
     setTimeRemaining(session.duration * 60); // Convert to seconds
     setIsPlaying(true);
+    if (isGuidedSession(session)) {
+      setBreathPhase('inhale');
+      setBreathRemaining(getBreathPhaseDuration('inhale'));
+    } else {
+      setBreathRemaining(0);
+    }
   };
 
   const startExercise = (exercise: Exercise) => {
@@ -333,6 +386,7 @@ const MeditationScreen: React.FC<MeditationScreenProps> = ({ navigation }) => {
     setIsPlaying(false);
     setCurrentSession(null);
     setTimeRemaining(0);
+    setBreathRemaining(0);
   };
 
   const getDifficultyColor = (difficulty: string): string => {
@@ -358,6 +412,34 @@ const MeditationScreen: React.FC<MeditationScreenProps> = ({ navigation }) => {
     const secs = seconds % 60;
     return `${mins}:${secs.toString().padStart(2, '0')}`;
   };
+
+  // Cross-platform Slider: use Paper's if available, otherwise fallback
+  let PaperSlider: any = null;
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    PaperSlider = require('react-native-paper').Slider;
+  } catch {}
+
+  const FallbackSlider: React.FC<{
+    style?: any;
+    minimumValue?: number;
+    maximumValue?: number;
+    value: number;
+    onValueChange: (v: number) => void;
+  }> = ({ value, onValueChange, minimumValue = 0, maximumValue = 1 }) => {
+    const step = 0.1;
+    const decrement = () => onValueChange(Math.max(minimumValue, Math.round((value - step) * 10) / 10));
+    const increment = () => onValueChange(Math.min(maximumValue, Math.round((value + step) * 10) / 10));
+    return (
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <Button mode="outlined" compact onPress={decrement}>-</Button>
+        <Text style={{ width: 34, textAlign: 'center', color: '#333' }}>{value.toFixed(1)}</Text>
+        <Button mode="outlined" compact onPress={increment}>+</Button>
+      </View>
+    );
+  };
+
+  const SliderControl = PaperSlider || FallbackSlider;
 
   const renderMeditationSession = (session: MeditationSession, index: number) => (
     <Animatable.View
@@ -574,7 +656,7 @@ const MeditationScreen: React.FC<MeditationScreenProps> = ({ navigation }) => {
       )}
 
       {/* Meditation Player */}
-      {isPlaying && currentSession && (
+      {isPlaying && currentSession && !isGuidedSession(currentSession) && (
         <Animatable.View animation="slideInDown" duration={300}>
           <Card style={styles.playerCard}>
             <Card.Content>
@@ -596,17 +678,50 @@ const MeditationScreen: React.FC<MeditationScreenProps> = ({ navigation }) => {
               
               <View style={styles.volumeContainer}>
                 <MaterialIcons name="volume-down" size={20} color="#666" />
-                <Slider
+                <SliderControl
                   style={styles.volumeSlider}
                   minimumValue={0}
                   maximumValue={1}
                   value={volume}
                   onValueChange={setVolume}
-                  thumbStyle={{ backgroundColor: '#4A90E2' }}
-                  minimumTrackTintColor="#4A90E2"
-                  maximumTrackTintColor="#E0E0E0"
                 />
                 <MaterialIcons name="volume-up" size={20} color="#666" />
+              </View>
+            </Card.Content>
+          </Card>
+        </Animatable.View>
+      )}
+
+      {/* Guided Breathing UI (Demo) */}
+      {isPlaying && currentSession && isGuidedSession(currentSession) && (
+        <Animatable.View animation="fadeIn" duration={300}>
+          <Card style={styles.playerCard}>
+            <Card.Content>
+              <View style={styles.playerHeader}>
+                <View style={styles.playerInfo}>
+                  <Text style={styles.playerTitle}>{currentSession.title}</Text>
+                  <Text style={styles.playerTime}>{formatTime(timeRemaining)}</Text>
+                </View>
+                <TouchableOpacity onPress={stopMeditation} style={styles.stopButton}>
+                  <MaterialIcons name="stop" size={24} color="#F44336" />
+                </TouchableOpacity>
+              </View>
+
+              <View style={styles.guideContainer}>
+                <Text style={styles.guidePrimary}>
+                  {breathPhase === 'inhale' ? 'Breathe In' : breathPhase === 'hold' ? 'Hold' : 'Breathe Out'}
+                </Text>
+                <Text style={styles.guideCountdown}>{breathRemaining || getBreathPhaseDuration(breathPhase)}</Text>
+                <ProgressBar
+                  progress={
+                    1 - (breathRemaining || getBreathPhaseDuration(breathPhase)) / getBreathPhaseDuration(breathPhase)
+                  }
+                  color={breathPhase === 'inhale' ? '#43A047' : breathPhase === 'hold' ? '#FFC107' : '#F44336'}
+                  style={styles.guideProgress}
+                />
+                <Text style={styles.guideHint}>
+                  Follow the on-screen rhythm. Inhale through your nose, hold briefly, then exhale slowly.
+                </Text>
               </View>
             </Card.Content>
           </Card>
@@ -748,6 +863,34 @@ const styles = StyleSheet.create({
     height: 6,
     borderRadius: 3,
     marginBottom: 16,
+  },
+  guideContainer: {
+    alignItems: 'center',
+    paddingVertical: 12,
+  },
+  guidePrimary: {
+    fontSize: 28,
+    fontWeight: 'bold',
+    color: '#333',
+    marginTop: 8,
+  },
+  guideCountdown: {
+    fontSize: 40,
+    fontWeight: 'bold',
+    color: '#4A90E2',
+    marginVertical: 8,
+  },
+  guideProgress: {
+    height: 8,
+    borderRadius: 4,
+    width: '100%',
+    marginVertical: 8,
+  },
+  guideHint: {
+    fontSize: 13,
+    color: '#666',
+    textAlign: 'center',
+    marginTop: 4,
   },
   volumeContainer: {
     flexDirection: 'row',

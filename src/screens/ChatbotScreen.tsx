@@ -164,9 +164,9 @@ const ChatbotScreen: React.FC<ChatbotScreenProps> = ({ navigation }) => {
 
     return (
       <View style={[styles.messageContainer, styles.assistantMessageContainer]}>
-        <View style={styles.assistantAvatar}>
-          <Icon name="psychology" size={22} color="#4A90E2" />
-        </View>
+          <View style={styles.assistantAvatar}>
+            <MaterialIcons name="psychology" size={22} color="#4A90E2" />
+          </View>
         <Card style={[styles.messageCard, styles.assistantMessageCard]}>
           <Card.Content style={styles.typingContent}>
             <View style={styles.typingIndicator}>

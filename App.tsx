@@ -18,15 +18,61 @@ let SettingsScreen: any;
 let Tab: any;
 let Stack: any;
 
+const createPlaceholderScreen = (screenName: string, err: unknown) => () => (
+  <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24, backgroundColor: '#F5F5F5' }}>
+    <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#F44336', marginBottom: 8 }}>
+      Failed to load {screenName}
+    </Text>
+    <Text style={{ fontSize: 14, color: '#666', textAlign: 'center' }}>
+      {err instanceof Error ? err.message : 'Unknown error'}
+    </Text>
+  </View>
+);
+
 const loadScreens = async () => {
   try {
-    DashboardScreen = (await import('./src/screens/DashboardScreen')).default;
-    ChatbotScreen = (await import('./src/screens/ChatbotScreen')).default;
-    GamesScreen = (await import('./src/screens/GamesScreen')).default;
-    MeditationScreen = (await import('./src/screens/MeditationScreen')).default;
-    JournalScreen = (await import('./src/screens/JournalScreen')).default;
-    HealthDataScreen = (await import('./src/screens/HealthDataScreen')).default;
-    SettingsScreen = (await import('./src/screens/SettingsScreen')).default;
+    try {
+      DashboardScreen = (await import('./src/screens/DashboardScreen')).default;
+    } catch (e) {
+      console.error('Failed to load DashboardScreen:', e);
+      DashboardScreen = createPlaceholderScreen('Dashboard', e);
+    }
+    try {
+      ChatbotScreen = (await import('./src/screens/ChatbotScreen')).default;
+    } catch (e) {
+      console.error('Failed to load ChatbotScreen:', e);
+      ChatbotScreen = createPlaceholderScreen('Chat', e);
+    }
+    try {
+      GamesScreen = (await import('./src/screens/GamesScreen')).default;
+    } catch (e) {
+      console.error('Failed to load GamesScreen:', e);
+      GamesScreen = createPlaceholderScreen('Games', e);
+    }
+    try {
+      MeditationScreen = (await import('./src/screens/MeditationScreen')).default;
+    } catch (e) {
+      console.error('Failed to load MeditationScreen:', e);
+      MeditationScreen = createPlaceholderScreen('Meditation', e);
+    }
+    try {
+      JournalScreen = (await import('./src/screens/JournalScreen')).default;
+    } catch (e) {
+      console.error('Failed to load JournalScreen:', e);
+      JournalScreen = createPlaceholderScreen('Journal', e);
+    }
+    try {
+      HealthDataScreen = (await import('./src/screens/HealthDataScreen')).default;
+    } catch (e) {
+      console.error('Failed to load HealthDataScreen:', e);
+      HealthDataScreen = createPlaceholderScreen('HealthData', e);
+    }
+    try {
+      SettingsScreen = (await import('./src/screens/SettingsScreen')).default;
+    } catch (e) {
+      console.error('Failed to load SettingsScreen:', e);
+      SettingsScreen = createPlaceholderScreen('Settings', e);
+    }
     
     Tab = createBottomTabNavigator();
     Stack = createStackNavigator();
@@ -46,7 +92,8 @@ const TabNavigator = () => {
   return (
     <Tab.Navigator
       screenOptions={({ route }: any) => ({
-        tabBarIcon: ({ color, size }: any) => {
+        tabBarShowLabel: false,
+        tabBarIcon: ({ focused, color, size }: any) => {
           const iconMap: Record<string, string> = {
             Dashboard: 'dashboard',
             Chat: 'chat',
@@ -54,27 +101,41 @@ const TabNavigator = () => {
             Meditation: 'self-improvement',
             Journal: 'book',
           };
+          const activeColorMap: Record<string, string> = {
+            Dashboard: '#4A90E2',
+            Chat: '#7B1FA2',
+            Games: '#F57C00',
+            Meditation: '#43A047',
+            Journal: '#1976D2',
+          };
           const iconName = iconMap[route.name] || 'help';
-          return <MaterialIcons name={iconName as any} size={size} color={color} />;
+          const activeColor = activeColorMap[route.name] || '#4A90E2';
+          const finalColor = focused ? '#FFFFFF' : '#9E9E9E';
+          const finalSize = focused ? Math.min(28, size + 2) : size;
+          return (
+            <View style={{
+              padding: 8,
+              borderRadius: 16,
+              backgroundColor: focused ? activeColor : 'transparent',
+            }}>
+              <MaterialIcons name={iconName as any} size={finalSize} color={finalColor} />
+            </View>
+          );
         },
-        tabBarActiveTintColor: '#4A90E2',
+        tabBarActiveTintColor: '#FFFFFF',
         tabBarInactiveTintColor: '#9E9E9E',
         tabBarStyle: {
           backgroundColor: '#FFFFFF',
           borderTopWidth: 1,
           borderTopColor: '#E0E0E0',
-          height: 60,
-          paddingBottom: 8,
-          paddingTop: 8,
+          height: 70,
+          paddingBottom: 12,
+          paddingTop: 10,
           elevation: 8,
           shadowColor: '#000',
           shadowOffset: { width: 0, height: -2 },
           shadowOpacity: 0.1,
           shadowRadius: 4,
-        },
-        tabBarLabelStyle: {
-          fontSize: 12,
-          fontWeight: '600',
         },
         headerStyle: { 
           backgroundColor: '#4A90E2',

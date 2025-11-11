@@ -9,7 +9,7 @@ import {
   Modal,
   Dimensions,
 } from 'react-native';
-import { Card, Title, Button, TextInput, Slider, Chip } from 'react-native-paper';
+import { Card, Title, Button, TextInput, Chip } from 'react-native-paper';
 import { MaterialIcons } from '@expo/vector-icons';
 import * as Animatable from 'react-native-animatable';
 
@@ -110,11 +110,21 @@ const JournalScreen: React.FC<JournalScreenProps> = ({ navigation }) => {
         date: new Date().toISOString().split('T')[0],
       };
 
-      await JournalService.createJournalEntry(entryData);
+      const created = await JournalService.createJournalEntry(entryData);
       setShowNewEntryModal(false);
       resetNewEntry();
       await loadJournalEntries();
-      Alert.alert('Success', 'Your journal entry has been saved!');
+
+      // Generate immediate suggestion via AI (or heuristic)
+      try {
+        const { ChatbotService } = await import('../services/ChatbotService');
+        await ChatbotService.initialize();
+        const suggestion = await ChatbotService.analyzeJournalThoughts(created.thoughts, created.mood, created.stress);
+        Alert.alert('Suggestion', suggestion);
+      } catch (aiErr) {
+        console.warn('Suggestion generation failed:', aiErr);
+        Alert.alert('Saved', 'Your journal entry has been saved!');
+      }
     } catch (error) {
       console.error('Failed to save journal entry:', error);
       Alert.alert('Error', 'Failed to save journal entry. Please try again.');
@@ -156,6 +166,33 @@ const JournalScreen: React.FC<JournalScreenProps> = ({ navigation }) => {
     return '#F44336';
   };
 
+  // Cross-platform Slider: use Paper's if available, otherwise fallback
+  let PaperSlider: any = null;
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    PaperSlider = require('react-native-paper').Slider;
+  } catch {}
+
+  const FallbackSlider: React.FC<{
+    style?: any;
+    minimumValue?: number;
+    maximumValue?: number;
+    value: number;
+    onValueChange: (v: number) => void;
+  }> = ({ value, onValueChange, minimumValue = 1, maximumValue = 10 }) => {
+    const decrement = () => onValueChange(Math.max(minimumValue, value - 1));
+    const increment = () => onValueChange(Math.min(maximumValue, value + 1));
+    return (
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <Button mode="outlined" compact onPress={decrement}>-</Button>
+        <Text style={{ width: 28, textAlign: 'center', color: '#333' }}>{value}</Text>
+        <Button mode="outlined" compact onPress={increment}>+</Button>
+      </View>
+    );
+  };
+
+  const SliderControl = PaperSlider || FallbackSlider;
+
   const renderSlider = (
     label: string,
     value: number,
@@ -166,15 +203,12 @@ const JournalScreen: React.FC<JournalScreenProps> = ({ navigation }) => {
       <Text style={styles.sliderLabel}>
         {label} {emoji && `${emoji} ${value}/10`}
       </Text>
-      <Slider
+      <SliderControl
         style={styles.slider}
         minimumValue={1}
         maximumValue={10}
         value={value}
         onValueChange={onValueChange}
-        thumbStyle={{ backgroundColor: '#4A90E2' }}
-        minimumTrackTintColor="#4A90E2"
-        maximumTrackTintColor="#E0E0E0"
       />
     </View>
   );

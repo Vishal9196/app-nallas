@@ -1,4 +1,3 @@
-import OpenAI from 'openai';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { HealthDataService, DailyHealthSummary } from './HealthDataService';
 import { JournalService, JournalEntry } from './JournalService';
@@ -26,7 +25,7 @@ export interface ChatbotPersonality {
 }
 
 class ChatbotServiceClass {
-  private openai: OpenAI | null = null;
+  private openai: any | null = null;
   private chatHistory: ChatMessage[] = [];
   private personality: ChatbotPersonality;
   private isInitialized = false;
@@ -53,10 +52,16 @@ class ChatbotServiceClass {
         await AsyncStorage.setItem('openai_api_key', defaultKey);
       }
 
-      this.openai = new OpenAI({
-        apiKey: apiKey,
-        dangerouslyAllowBrowser: true, // For React Native
-      });
+      try {
+        const { default: OpenAI } = await import('openai');
+        this.openai = new OpenAI({
+          apiKey: apiKey,
+          dangerouslyAllowBrowser: true,
+        });
+      } catch (sdkError) {
+        console.warn('OpenAI SDK not available in this environment; using mock responses.', sdkError);
+        this.openai = null;
+      }
 
       await this.loadChatHistory();
       this.isInitialized = true;
@@ -69,10 +74,16 @@ class ChatbotServiceClass {
 
   async setApiKey(apiKey: string): Promise<void> {
     await AsyncStorage.setItem('openai_api_key', apiKey);
-    this.openai = new OpenAI({
-      apiKey: apiKey,
-      dangerouslyAllowBrowser: true,
-    });
+    try {
+      const { default: OpenAI } = await import('openai');
+      this.openai = new OpenAI({
+        apiKey: apiKey,
+        dangerouslyAllowBrowser: true,
+      });
+    } catch (sdkError) {
+      console.warn('Failed to load OpenAI SDK on setApiKey.', sdkError);
+      this.openai = null;
+    }
     console.log('OpenAI API key updated');
   }
 
@@ -103,6 +114,52 @@ class ChatbotServiceClass {
       };
       this.chatHistory.push(errorMessage);
       return errorMessage;
+    }
+  }
+
+  // Analyze journal content and return a supportive suggestion
+  async analyzeJournalThoughts(thoughts: string, mood?: number, stress?: number): Promise<string> {
+    const safeThoughts = (thoughts || '').slice(0, 800);
+
+    if (!this.openai) {
+      // Heuristic fallback
+      const t = safeThoughts.toLowerCase();
+      const parts: string[] = [];
+      if (mood !== undefined) {
+        if (mood <= 3) parts.push('Your mood seems low; be kind to yourself today.');
+        else if (mood <= 6) parts.push('Your mood is moderate; small uplifting actions can help.');
+        else parts.push('Your mood looks good; keep nurturing it with positives.');
+      }
+      if (stress !== undefined) {
+        if (stress >= 7) parts.push('Stress appears high; try a short breathing exercise now.');
+      }
+      if (t.includes('future') || t.includes('worry') || t.includes('anx')) {
+        parts.push('It’s normal to worry about the future; ground yourself in the present moment.');
+      }
+      if (parts.length === 0) {
+        parts.push('Thanks for sharing. Consider a brief walk or journaling more to process feelings.');
+      }
+      return parts.join(' ');
+    }
+
+    try {
+      const system = `You are a supportive, concise mental health companion. Summarize their feelings and give 2-3 short, actionable, non-clinical suggestions. Avoid medical advice.`;
+      const user = `Mood (1-10): ${mood ?? 'N/A'}\nStress (1-10): ${stress ?? 'N/A'}\nThoughts: ${safeThoughts}`;
+
+      const completion = await this.openai.chat.completions.create({
+        model: 'gpt-3.5-turbo',
+        messages: [
+          { role: 'system', content: system },
+          { role: 'user', content: user },
+        ],
+        max_tokens: 220,
+        temperature: 0.7,
+      });
+
+      return completion.choices[0]?.message?.content?.trim() || 'Thanks for sharing. You’re doing your best—try a short breathing exercise and hydration.';
+    } catch (err) {
+      console.warn('OpenAI analyzeJournalThoughts failed, falling back.', err);
+      return 'Thanks for sharing. Try a brief breathing exercise and note one small thing you can control today.';
     }
   }
 
