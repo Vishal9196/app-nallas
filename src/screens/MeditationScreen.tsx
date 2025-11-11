@@ -58,13 +58,75 @@ const MeditationScreen: React.FC<MeditationScreenProps> = ({ navigation }) => {
 
   const categories = ['All', 'Breathing', 'Mindfulness', 'Sleep', 'Stress Relief', 'Focus'];
 
+  const completeMeditation = (sessionId: string) => {
+    setMeditationSessions(prevSessions =>
+      prevSessions.map(session =>
+        session.id === sessionId
+          ? { ...session, completed: true, progress: 100 }
+          : session
+      )
+    );
+    Alert.alert('Meditation Complete!', 'Great job completing your meditation session. Keep up the excellent work!');
+  };
+
   useEffect(() => {
     initializeMeditationSessions();
     initializeExercises();
   }, []);
 
+  // Timer effect for meditation countdown
+  useEffect(() => {
+    let interval: NodeJS.Timeout | null = null;
+    
+    if (isPlaying && timeRemaining > 0 && currentSession) {
+      interval = setInterval(() => {
+        setTimeRemaining((prev) => {
+          if (prev <= 1) {
+            // Meditation completed
+            completeMeditation(currentSession.id);
+            setIsPlaying(false);
+            return 0;
+          }
+          return prev - 1;
+        });
+      }, 1000);
+    }
+    
+    return () => {
+      if (interval) {
+        clearInterval(interval);
+      }
+    };
+  }, [isPlaying, timeRemaining, currentSession]);
+
   const initializeMeditationSessions = () => {
     const sessions: MeditationSession[] = [
+      {
+        id: 'nose-breathing-peace',
+        title: 'Nose Breathing for Peace',
+        description: 'Gentle nose breathing meditation to find inner peace and calm',
+        duration: 5,
+        category: 'Breathing',
+        difficulty: 'Beginner',
+        icon: 'air',
+        color: '#4CAF50',
+        benefits: ['Inner peace', 'Calms mind', 'Reduces anxiety', 'Better focus'],
+        completed: false,
+        progress: 0,
+      },
+      {
+        id: 'peace-meditation',
+        title: 'Peace Meditation',
+        description: 'Deep meditation to cultivate peace and tranquility within',
+        duration: 10,
+        category: 'Mindfulness',
+        difficulty: 'Beginner',
+        icon: 'spa',
+        color: '#2196F3',
+        benefits: ['Inner peace', 'Emotional balance', 'Stress relief', 'Mental clarity'],
+        completed: false,
+        progress: 0,
+      },
       {
         id: 'breathing-basics',
         title: 'Basic Breathing',

@@ -31,10 +31,21 @@ class JournalServiceClass {
   }
 
   async createJournalEntry(entry: Omit<JournalEntry, 'id' | 'timestamp'>): Promise<JournalEntry> {
-    const newEntry: JournalEntry = { ...entry, id: Date.now().toString(), timestamp: new Date() };
-    this.journalEntries.push(newEntry);
-    await this.save();
-    return newEntry;
+    try {
+      const now = new Date();
+      const newEntry: JournalEntry = {
+        ...entry,
+        id: Date.now().toString(),
+        timestamp: now,
+        date: entry.date || now.toISOString().split('T')[0], // Ensure date is set
+      };
+      this.journalEntries.push(newEntry);
+      await this.save();
+      return newEntry;
+    } catch (error) {
+      console.error('Failed to create journal entry:', error);
+      throw error;
+    }
   }
 
   async listJournalEntries(limit?: number): Promise<JournalEntry[]> {
@@ -48,15 +59,33 @@ class JournalServiceClass {
   }
 
   async load(): Promise<void> {
-    const stored = await AsyncStorage.getItem('journalEntries');
-    if (stored) {
-      const arr = JSON.parse(stored) as any[];
-      this.journalEntries = arr.map(x => ({ ...x, timestamp: new Date(x.timestamp) }));
+    try {
+      const stored = await AsyncStorage.getItem('journalEntries');
+      if (stored) {
+        const arr = JSON.parse(stored) as any[];
+        this.journalEntries = arr.map(x => ({
+          ...x,
+          timestamp: x.timestamp ? new Date(x.timestamp) : new Date(),
+        }));
+      }
+    } catch (error) {
+      console.error('Failed to load journal entries:', error);
+      this.journalEntries = [];
     }
   }
 
   private async save(): Promise<void> {
-    await AsyncStorage.setItem('journalEntries', JSON.stringify(this.journalEntries));
+    try {
+      // Convert Date objects to ISO strings for storage
+      const entriesToSave = this.journalEntries.map(entry => ({
+        ...entry,
+        timestamp: entry.timestamp instanceof Date ? entry.timestamp.toISOString() : entry.timestamp,
+      }));
+      await AsyncStorage.setItem('journalEntries', JSON.stringify(entriesToSave));
+    } catch (error) {
+      console.error('Failed to save journal entries:', error);
+      throw error;
+    }
   }
 
   getAllJournalEntries(): JournalEntry[] { return this.journalEntries; }

@@ -25,6 +25,58 @@ class HealthDataServiceClass {
 
   async initialize(): Promise<void> {
     await this.load();
+    // Add 5 test data entries if no data exists (for prototype)
+    if (this.healthData.length === 0) {
+      await this.addTestData();
+    }
+  }
+
+  private async addTestData(): Promise<void> {
+    const now = new Date();
+    const testData: HealthData[] = [
+      {
+        heartRate: 72,
+        steps: 8500,
+        sleepHours: 7.5,
+        activeMinutes: 45,
+        calories: 2100,
+        timestamp: new Date(now.getTime() - 4 * 24 * 60 * 60 * 1000), // 4 days ago
+      },
+      {
+        heartRate: 68,
+        steps: 12000,
+        sleepHours: 8.0,
+        activeMinutes: 60,
+        calories: 2400,
+        timestamp: new Date(now.getTime() - 3 * 24 * 60 * 60 * 1000), // 3 days ago
+      },
+      {
+        heartRate: 75,
+        steps: 6500,
+        sleepHours: 6.5,
+        activeMinutes: 30,
+        calories: 1900,
+        timestamp: new Date(now.getTime() - 2 * 24 * 60 * 60 * 1000), // 2 days ago
+      },
+      {
+        heartRate: 70,
+        steps: 9500,
+        sleepHours: 7.0,
+        activeMinutes: 50,
+        calories: 2200,
+        timestamp: new Date(now.getTime() - 1 * 24 * 60 * 60 * 1000), // 1 day ago
+      },
+      {
+        heartRate: 73,
+        steps: 11000,
+        sleepHours: 8.5,
+        activeMinutes: 55,
+        calories: 2300,
+        timestamp: new Date(now.getTime() - 0.5 * 24 * 60 * 60 * 1000), // 12 hours ago
+      },
+    ];
+    this.healthData.push(...testData);
+    await this.save();
   }
 
   private generateMockData(): HealthData {
@@ -119,15 +171,33 @@ class HealthDataServiceClass {
   }
 
   private async load(): Promise<void> {
-    const stored = await AsyncStorage.getItem('healthData');
-    if (stored) {
-      const arr = JSON.parse(stored) as any[];
-      this.healthData = arr.map(x => ({ ...x, timestamp: new Date(x.timestamp) }));
+    try {
+      const stored = await AsyncStorage.getItem('healthData');
+      if (stored) {
+        const arr = JSON.parse(stored) as any[];
+        this.healthData = arr.map(x => ({
+          ...x,
+          timestamp: x.timestamp ? new Date(x.timestamp) : new Date(),
+        }));
+      }
+    } catch (error) {
+      console.error('Failed to load health data:', error);
+      this.healthData = [];
     }
   }
 
   private async save(): Promise<void> {
-    await AsyncStorage.setItem('healthData', JSON.stringify(this.healthData));
+    try {
+      // Convert Date objects to ISO strings for storage
+      const dataToSave = this.healthData.map(data => ({
+        ...data,
+        timestamp: data.timestamp instanceof Date ? data.timestamp.toISOString() : data.timestamp,
+      }));
+      await AsyncStorage.setItem('healthData', JSON.stringify(dataToSave));
+    } catch (error) {
+      console.error('Failed to save health data:', error);
+      throw error;
+    }
   }
 
   getAllHealthData(): HealthData[] { return this.healthData; }

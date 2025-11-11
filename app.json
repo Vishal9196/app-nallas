@@ -16,7 +16,6 @@
     "developer": {
       "tool": "expo-cli"
     },
-    "jsEngine": "hermes",
     "assetBundlePatterns": [
       "**/*"
     ],

@@ -27,25 +27,12 @@ const JournalScreen: React.FC<JournalScreenProps> = ({ navigation }) => {
   const [isLoading, setIsLoading] = useState(false);
   const [selectedEntry, setSelectedEntry] = useState<JournalEntry | null>(null);
 
-  // New entry form state
+  // New entry form state - simplified for prototype
   const [newEntry, setNewEntry] = useState({
     mood: 5,
+    thoughts: '',
     energy: 5,
     stress: 5,
-    sleepQuality: 5,
-    anxiety: 5,
-    depression: 5,
-    gratitude: '',
-    challenges: '',
-    achievements: '',
-    thoughts: '',
-    activities: [] as string[],
-    socialInteraction: 5,
-    physicalSymptoms: [] as string[],
-    emotionalTriggers: [] as string[],
-    copingStrategies: [] as string[],
-    goals: '',
-    reflection: '',
   });
 
   const activityOptions = [
@@ -70,8 +57,18 @@ const JournalScreen: React.FC<JournalScreenProps> = ({ navigation }) => {
   ];
 
   useEffect(() => {
-    loadJournalEntries();
+    initializeAndLoad();
   }, []);
+
+  const initializeAndLoad = async () => {
+    try {
+      // Ensure service is initialized
+      await JournalService.initialize();
+      await loadJournalEntries();
+    } catch (error) {
+      console.error('Failed to initialize journal service:', error);
+    }
+  };
 
   const loadJournalEntries = async () => {
     try {
@@ -79,6 +76,7 @@ const JournalScreen: React.FC<JournalScreenProps> = ({ navigation }) => {
       setJournalEntries(entries);
     } catch (error) {
       console.error('Failed to load journal entries:', error);
+      Alert.alert('Error', 'Failed to load journal entries. Please try again.');
     }
   };
 
@@ -90,8 +88,25 @@ const JournalScreen: React.FC<JournalScreenProps> = ({ navigation }) => {
 
     setIsLoading(true);
     try {
+      // Fill in required fields with defaults for prototype
       const entryData = {
-        ...newEntry,
+        mood: newEntry.mood,
+        energy: newEntry.energy,
+        stress: newEntry.stress,
+        sleepQuality: 5,
+        anxiety: 5,
+        depression: 5,
+        gratitude: '',
+        challenges: '',
+        achievements: '',
+        thoughts: newEntry.thoughts,
+        activities: [],
+        socialInteraction: 5,
+        physicalSymptoms: [],
+        emotionalTriggers: [],
+        copingStrategies: [],
+        goals: '',
+        reflection: '',
         date: new Date().toISOString().split('T')[0],
       };
 
@@ -111,22 +126,9 @@ const JournalScreen: React.FC<JournalScreenProps> = ({ navigation }) => {
   const resetNewEntry = () => {
     setNewEntry({
       mood: 5,
+      thoughts: '',
       energy: 5,
       stress: 5,
-      sleepQuality: 5,
-      anxiety: 5,
-      depression: 5,
-      gratitude: '',
-      challenges: '',
-      achievements: '',
-      thoughts: '',
-      activities: [],
-      socialInteraction: 5,
-      physicalSymptoms: [],
-      emotionalTriggers: [],
-      copingStrategies: [],
-      goals: '',
-      reflection: '',
     });
   };
 
@@ -346,100 +348,30 @@ const JournalScreen: React.FC<JournalScreenProps> = ({ navigation }) => {
           </View>
 
           <ScrollView style={styles.modalContent}>
-            {/* Mood Sliders */}
+            {/* Simplified form for prototype - bare minimum questions */}
             <Card style={styles.sectionCard}>
               <Card.Content>
                 <Title style={styles.sectionTitle}>How are you feeling?</Title>
                 {renderSlider('Mood', newEntry.mood, (value) => setNewEntry({...newEntry, mood: value}), getMoodEmoji(newEntry.mood))}
                 {renderSlider('Energy Level', newEntry.energy, (value) => setNewEntry({...newEntry, energy: value}))}
                 {renderSlider('Stress Level', newEntry.stress, (value) => setNewEntry({...newEntry, stress: value}))}
-                {renderSlider('Sleep Quality', newEntry.sleepQuality, (value) => setNewEntry({...newEntry, sleepQuality: value}))}
-                {renderSlider('Anxiety Level', newEntry.anxiety, (value) => setNewEntry({...newEntry, anxiety: value}))}
-                {renderSlider('Depression Level', newEntry.depression, (value) => setNewEntry({...newEntry, depression: value}))}
-                {renderSlider('Social Interaction', newEntry.socialInteraction, (value) => setNewEntry({...newEntry, socialInteraction: value}))}
               </Card.Content>
             </Card>
 
-            {/* Text Inputs */}
+            {/* Text Input - Only essential question */}
             <Card style={styles.sectionCard}>
               <Card.Content>
-                <Title style={styles.sectionTitle}>Reflection</Title>
+                <Title style={styles.sectionTitle}>Share your thoughts</Title>
                 <TextInput
-                  label="What's on your mind today?"
+                  label="What's on your mind today? *"
                   value={newEntry.thoughts}
                   onChangeText={(text) => setNewEntry({...newEntry, thoughts: text})}
                   multiline
-                  numberOfLines={4}
+                  numberOfLines={6}
                   style={styles.textInput}
                   mode="outlined"
+                  placeholder="Write about your day, feelings, or anything on your mind..."
                 />
-                <TextInput
-                  label="What are you grateful for?"
-                  value={newEntry.gratitude}
-                  onChangeText={(text) => setNewEntry({...newEntry, gratitude: text})}
-                  multiline
-                  numberOfLines={2}
-                  style={styles.textInput}
-                  mode="outlined"
-                />
-                <TextInput
-                  label="What challenges did you face?"
-                  value={newEntry.challenges}
-                  onChangeText={(text) => setNewEntry({...newEntry, challenges: text})}
-                  multiline
-                  numberOfLines={2}
-                  style={styles.textInput}
-                  mode="outlined"
-                />
-                <TextInput
-                  label="What did you achieve today?"
-                  value={newEntry.achievements}
-                  onChangeText={(text) => setNewEntry({...newEntry, achievements: text})}
-                  multiline
-                  numberOfLines={2}
-                  style={styles.textInput}
-                  mode="outlined"
-                />
-                <TextInput
-                  label="Goals for tomorrow"
-                  value={newEntry.goals}
-                  onChangeText={(text) => setNewEntry({...newEntry, goals: text})}
-                  multiline
-                  numberOfLines={2}
-                  style={styles.textInput}
-                  mode="outlined"
-                />
-              </Card.Content>
-            </Card>
-
-            {/* Chip Selectors */}
-            <Card style={styles.sectionCard}>
-              <Card.Content>
-                <Title style={styles.sectionTitle}>Activities & Experiences</Title>
-                {renderChipSelector(
-                  'Activities Today',
-                  activityOptions,
-                  newEntry.activities,
-                  (item) => toggleArrayItem(newEntry.activities, item, (items) => setNewEntry({...newEntry, activities: items}))
-                )}
-                {renderChipSelector(
-                  'Physical Symptoms',
-                  symptomOptions,
-                  newEntry.physicalSymptoms,
-                  (item) => toggleArrayItem(newEntry.physicalSymptoms, item, (items) => setNewEntry({...newEntry, physicalSymptoms: items}))
-                )}
-                {renderChipSelector(
-                  'Emotional Triggers',
-                  triggerOptions,
-                  newEntry.emotionalTriggers,
-                  (item) => toggleArrayItem(newEntry.emotionalTriggers, item, (items) => setNewEntry({...newEntry, emotionalTriggers: items}))
-                )}
-                {renderChipSelector(
-                  'Coping Strategies Used',
-                  copingOptions,
-                  newEntry.copingStrategies,
-                  (item) => toggleArrayItem(newEntry.copingStrategies, item, (items) => setNewEntry({...newEntry, copingStrategies: items}))
-                )}
               </Card.Content>
             </Card>
           </ScrollView>

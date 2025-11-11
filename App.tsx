@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { StatusBar, StyleSheet, View, Text, ActivityIndicator } from 'react-native';
+import { StatusBar, StyleSheet, View, Text, ActivityIndicator, Platform } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createStackNavigator } from '@react-navigation/stack';
@@ -228,7 +228,7 @@ const App = () => {
     <ErrorBoundary>
       <PaperProvider>
         <NavigationContainer>
-          <StatusBar barStyle="light-content" backgroundColor="#4A90E2" />
+          {Platform.OS !== 'web' && <StatusBar barStyle="light-content" backgroundColor="#4A90E2" />}
           <Stack.Navigator screenOptions={{ headerShown: false }}>
             <Stack.Screen name="Main" component={TabNavigator} />
             <Stack.Screen name="HealthData" component={HealthDataScreen} />
